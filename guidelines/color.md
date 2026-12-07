@@ -16,7 +16,7 @@ Display glasses add light to the view. They cannot make anything darker. Black p
 - Tone is the T in Google's HCT color space, from 0 (black) to 100 (white).
 - Saturation does not make text readable. Meta's guide lists luminance contrast, stroke weight, spacing and bounded surfaces as what does.
 - WCAG contrast ratios assume an opaque background. On glasses the real background is the scene behind the lens, so a ratio computed from page colors says less than it does on a monitor.
-- Monochrome displays such as Even G2 (green, 16 levels) have no hue at all. Use brightness levels, borders and position to tell things apart.
+- Monochrome displays such as Even G2 (green, 16 levels in images and borders, 5 for text) have no hue at all. Use brightness levels, borders and position to tell things apart.
 
 ## What public apps do
 

@@ -25,7 +25,7 @@ Stands in for the Even host, records the page the app builds, and checks it agai
 
 Then it taps the event container as the glasses send a tap, with no `eventType`, and in the forms apps often expect. An app that calls the host only after the latter is reported. The taps reach the app, so run the check on a local build or with a test backend, or pass `--no-taps`.
 
-`--manifest app.json` checks what `evenhub pack` lets through and the store review rejects. A `min_sdk_version` below the floor is an error. "Even" in the name and a network permission with no whitelist are warnings: Even allows the name for affiliated apps, and its packaging page calls the whitelist optional. It also runs on its own:
+`--manifest app.json` checks the required `min_sdk_version`, which `evenhub pack` also rejects when missing, and what `pack` lets through and the store review rejects. A missing or non-string `min_sdk_version` is an error. Even's docs state no lowest value that applies to every app, so none is checked; Widgets have their own floor, 0.0.16. "Even" in the name and a network permission with no whitelist are warnings: Even allows the name for affiliated apps, and its packaging page calls the whitelist optional. It also runs on its own:
 
 ```bash
 npx @open-smartglasses/lint --device even-g2 --manifest app.json

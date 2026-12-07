@@ -4,12 +4,13 @@
   "title": "An image sent right after a text update fails with sendFailed",
   "kind": "undocumented",
   "claim": "The glasses-ui skill says to serialize all bridge calls, awaiting each before the next. Nothing official asks for a pause between a text update and an image send.",
-  "actual": "One report on SDK 0.0.11 sees updateImageRawData return sendFailed when it follows a textContainerUpgrade with no pause, although all calls already ran one at a time through a single promise chain. The reporter puts it down to Bluetooth contention. Waiting 500 ms after the last text update avoided it; no shorter pause was measured. SDK 0.0.14 added a 100 ms hold between image sends, per the display page and the docs changelog. Neither says whether the hold covers a text update followed by an image.",
+  "actual": "One report on SDK 0.0.11 sees updateImageRawData return sendFailed when it follows a textContainerUpgrade with no pause, although all calls already ran one at a time through a single promise chain. The reporter puts it down to Bluetooth contention. Waiting 500 ms after the last text update avoided it; the report gives no result for a shorter pause. SDK 0.0.14 added a 100 ms hold between image sends, per the display page, the docs changelog and, since 2026-12-04, the glasses-ui skill. The skill says each image send holds the image path; none of the three says whether the hold covers a text update followed by an image.",
   "impact": "Apps that update text and images together lose some image frames, with no error beyond sendFailed.",
-  "workaround": "Wait about 500 ms after the last textContainerUpgrade before calling updateImageRawData.",
+  "workaround": "Wait about 500 ms after the last textContainerUpgrade before calling updateImageRawData. This avoided it in the one report, on SDK 0.0.11.",
   "docs": [
-    "https://github.com/even-realities/everything-evenhub/blob/main/plugins/everything-evenhub/skills/glasses-ui/SKILL.md",
-    "https://hub.evenrealities.com/docs/build/display"
+    "https://github.com/even-realities/everything-evenhub/blob/ff9d3b9a8861cd4a71032c16657a3352f8733cb2/plugins/everything-evenhub/skills/glasses-ui/SKILL.md",
+    "https://hub.evenrealities.com/docs/build/display",
+    "https://hub.evenrealities.com/docs/reference/changelog"
   ],
   "evidence": [
     {

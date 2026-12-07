@@ -3,9 +3,10 @@
   "device": "even-g2",
   "title": "Can a wearer tell all 16 grey levels apart?",
   "kind": "question",
-  "claim": "The display page states 4-bit greyscale, 16 levels of green. Are all 16 levels distinguishable on the glasses?",
+  "claim": "The display page states 4-bit greyscale, 16 levels of green. Are all 16 levels distinguishable on the glasses? Text is separate: since SDK 0.0.14 a text container takes textColor, five brightness levels from 0 to 4, and the glasses-ui skill says adjacent levels barely differ.",
   "docs": [
-    "https://hub.evenrealities.com/docs/build/display"
+    "https://hub.evenrealities.com/docs/build/display",
+    "https://github.com/even-realities/everything-evenhub/blob/ff9d3b9a8861cd4a71032c16657a3352f8733cb2/plugins/everything-evenhub/skills/glasses-ui/SKILL.md"
   ],
   "evidence": [
     {

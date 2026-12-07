@@ -4,7 +4,7 @@
   "title": "After the exit dialog appears, image updates fail until the app is relaunched",
   "kind": "undocumented",
   "claim": "Nothing official says the exit dialog affects other calls. The App Submission & QA Guidelines require a root-page double tap to call shutDownPageContainer(1), the system exit dialog, and reject mode 0 or a custom exit screen on the root page.",
-  "actual": "From the moment shutDownPageContainer(1) opens the dialog, every updateImageRawData returns sendFailed within a few milliseconds, for the rest of the launch, even when the user picks No. Text updates and input events keep working, and the glasses keep the last image frame. rebuildPageContainer returns true but does not clear it, and createStartUpPageContainer returns 1, also after a WebView reload. The system's own long-press exit dialog does the same when cancelled. Only relaunching the app restores images. Seen on SDK 0.0.11 to 0.0.14 and firmware 2.2.7.14 and 2.2.8.4, with different image formats, sizes and container counts.",
+  "actual": "From the moment shutDownPageContainer(1) opens the dialog, every updateImageRawData returns sendFailed within a few milliseconds, for the rest of the launch, even when the user picks No. Text updates and input events keep working, and the glasses keep the last image frame. rebuildPageContainer returns true but does not clear it, and createStartUpPageContainer returns 1, also after a WebView reload. The system's own long-press exit dialog does the same when cancelled. Only relaunching the app restores images. Seen on SDK 0.0.11 to 0.0.14 and firmware 2.2.7.14 and 2.2.8.4, with different image formats, sizes and container counts. On 2026-11-23 the first reporter closed the issue as resolved by an update, naming no version.",
   "impact": "Image-based apps freeze on their last frame once the user opens and cancels the exit dialog, which every store app must offer on the root page. A store review rejected one app for this symptom. Text-only apps do not notice.",
   "workaround": "Reach the dialog only from an explicit Exit item in an in-app menu, the Chess pattern the guidelines accept, and fall back to text after repeated sendFailed. Mode 0 behind a custom confirmation avoids it, but review rejects that on the root page.",
   "repro": "Update a text container and an image container on timers. Double tap to call shutDownPageContainer(1), choose No, and watch updateImageRawData return sendFailed from then on.",
@@ -52,6 +52,13 @@
       "versions": { "sdk": "0.0.14", "cli": "0.1.12" },
       "source": "https://github.com/even-realities/everything-evenhub/issues/18#issuecomment-5554945389",
       "note": "Installed beta build, four 288x144 PNG tiles. Glasses connected and worn at the moment of failure. Store review rejected the app for the symptom."
+    },
+    {
+      "level": "reported",
+      "result": "not-reproduced",
+      "date": "2026-11-23",
+      "source": "https://github.com/even-realities/everything-evenhub/issues/18#issuecomment-7092095097",
+      "note": "The first reporter closed issue 18, saying an update had resolved it. The comment names no version of the SDK, app or firmware."
     }
   ]
 }

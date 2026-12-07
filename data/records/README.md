@@ -45,7 +45,7 @@ Scripts in [`scripts/probes`](../../scripts/probes) reproduce records. Each reco
 | [The CLI has no non-interactive login; CI must reuse a copied session](./even-g2/cli-login-interactive-only.json) | Documented, easy to miss | reported |  |  |
 | [How long does the display stay on with no input?](./even-g2/display-timeout-without-input.json) | Open question |  |  |  |
 | [Do input events reach an app while the phone is locked?](./even-g2/events-while-phone-locked.json) | Open question |  |  |  |
-| [Official examples declare a min_sdk_version below the store floor, and the CLI packs it](./even-g2/examples-declare-sdk-below-store-floor.json) | Docs disagree | runtime | CLI 0.2.0, Windows 11 |  |
+| [Official templates break the store's name rule, and the CLI packed one](./even-g2/examples-declare-sdk-below-store-floor.json) | Docs disagree | runtime | CLI 0.2.0, Windows 11 |  |
 | [After the exit dialog appears, image updates fail until the app is relaunched](./even-g2/exit-dialog-breaks-image-updates.json) | Undocumented | reported | SDK 0.0.14, CLI 0.1.12 | Recheck: last seen on SDK 0.0.14, current 0.0.16 |
 | [After the exit dialog appears, the microphone will not open until the app is relaunched](./even-g2/exit-dialog-stops-microphone.json) | Undocumented | reported | SDK 0.0.14, iOS | Recheck: last seen on SDK 0.0.14, current 0.0.16 |
 | [Can a wearer tell all 16 grey levels apart?](./even-g2/grey-levels-distinguishable.json) | Open question |  |  |  |
@@ -54,7 +54,7 @@ Scripts in [`scripts/probes`](../../scripts/probes) reproduce records. Each reco
 | [On iOS a WebView killed in the background comes back as a white screen](./even-g2/ios-background-webview-white-screen.json) | Docs disagree | reported | app 2.2.5, iOS |  |
 | [Characters outside the firmware font are dropped with no placeholder](./even-g2/missing-glyphs-dropped.json) | Documented, easy to miss | reported |  |  |
 | [One press can deliver two events: a textEvent, then a sysEvent](./even-g2/press-delivers-two-events.json) | Undocumented | reported, disputed | SDK 0.0.13 | Recheck: last seen on SDK 0.0.13, current 0.0.16 |
-| [The quickstart reads taps from textEvent, but taps arrive in sysEvent](./even-g2/quickstart-reads-taps-from-text-event.json) | Docs disagree | simulator, disputed | SDK 0.0.16, simulator 0.9.5, Windows 11 |  |
+| [The quickstart read taps from textEvent until 2026-11-28, but taps arrive in sysEvent](./even-g2/quickstart-reads-taps-from-text-event.json) | Docs disagree | simulator, disputed | SDK 0.0.16, simulator 0.9.5, Windows 11 |  |
 | [Clearing a native timer can cancel an SDK timer](./even-g2/sdk-timer-id-collision.json) | Undocumented | runtime | SDK 0.0.16, Chromium 157.0.8103.51 |  |
 | [The simulator draws more image containers than the glasses show](./even-g2/simulator-allows-extra-image-containers.json) | Docs disagree | reported |  |  |
 | [A single tap arrives with no eventType, so === CLICK_EVENT never matches](./even-g2/tap-has-no-event-type.json) | Documented, easy to miss | simulator | SDK 0.0.16, simulator 0.9.5, Windows 11 |  |

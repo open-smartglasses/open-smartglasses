@@ -46,7 +46,7 @@
         "even-g2"
       ],
       "why": "The official Even skills are cited in data/records/even-g2. Check the records that cite a changed skill.",
-      "seen": "f10f12f53206dfe19edbf00f6f8f47f1c7672dc8"
+      "seen": "ff9d3b9a8861cd4a71032c16657a3352f8733cb2"
     },
     {
       "type": "page",
@@ -56,7 +56,7 @@
         "even-g2"
       ],
       "why": "The store rules in data/devices/even-g2.json come from this page.",
-      "seen": "2026-10-09"
+      "seen": "2026-11-28"
     },
     {
       "type": "page",
@@ -66,7 +66,7 @@
         "even-g2"
       ],
       "why": "The manifest format and the network whitelist note in data/devices/even-g2.json come from this page.",
-      "seen": "2026-08-29"
+      "seen": "2026-11-28"
     },
     {
       "type": "imports",
@@ -103,7 +103,7 @@
         "mrbd"
       ],
       "why": "Meta Ray-Ban Display facts in data/devices/mrbd.json come from this file.",
-      "seen": "5c97a1a295a1dcde99cb8147650e9e69886407cd"
+      "seen": "2ed9dba6ccfee5af43d7b8129fc2de77293aa99c"
     }
   ]
 }

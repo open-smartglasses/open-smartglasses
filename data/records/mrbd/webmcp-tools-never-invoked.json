@@ -4,11 +4,12 @@
   "title": "WebMCP tools register, but Meta AI never calls them",
   "kind": "undocumented",
   "claim": "The WebMCP agent tools page says a Web App's tools reach Meta AI when the glasses are in Developer Mode or in the rollout, and that Meta AI offers them while the app is in front. It also says registerTool() and getTools() reflect only the page's own registry.",
-  "actual": "Three reports on glasses releases 129 and 130 show the page side working: document.modelContext is present, every registerTool() resolves and getTools() lists the tools. Meta AI never calls execute() and answers on its own instead; once it said \"One moment\" and then nothing. Meta's own Magic Ball sample fails the same way. The reports cover German (Switzerland), English (Netherlands) and English (US), all with Developer Mode on and the glasses and Meta AI app restarted. One report wrapped the host's invoke hooks and saw no call reach the page. Meta has not replied on any of the three.",
-  "impact": "Voice control through WebMCP does not work, and the page cannot tell whether the assistant received its tools. Developers rewrite tool names and descriptions for a cause they cannot change.",
-  "workaround": "Keep every tool action reachable by hand, as the page already requires, and do not rely on voice invocation.",
+  "actual": "Three reports on glasses releases 129 and 130 show the page side working: document.modelContext is present, every registerTool() resolves and getTools() lists the tools. Meta AI never calls execute() and answers on its own instead; once it said \"One moment\" and then nothing. In one report Meta's own Magic Ball sample fails the same way. The reports cover German (Switzerland), English (Netherlands) and English (US), all with Developer Mode on and the glasses and Meta AI app restarted. One report wrapped the host's invoke hooks and saw no call reach the page. Meta has not replied on any of the three. Meta's WebMCP skill, first published on 2026-10-01 and linked from AGENTS.md since 2026-11-24, names two causes to rule out: eligibility is fixed when the app launches, so the app must be relaunched after Developer Mode is turned on, and a WebMCP polyfill can capture the registrations. All three reopened the Web App after the restarts, and issue 31 states it registered on document.modelContext with no polyfill. The cause is not known.",
+  "impact": "In the reported setups voice control through WebMCP did not work, and the page cannot tell whether the assistant received its tools. Developers rewrite tool names and descriptions without knowing whether that is the cause.",
+  "workaround": "Keep every tool action reachable by hand, as the page already requires, and do not rely on voice invocation. Before concluding the tools are broken, relaunch the app after turning on Developer Mode and register on document.modelContext with no WebMCP polyfill, as Meta's WebMCP skill says.",
   "docs": [
-    "https://wearables.developer.meta.com/docs/develop/webapps/agent-tools/"
+    "https://wearables.developer.meta.com/docs/develop/webapps/agent-tools/",
+    "https://github.com/meta/meta-wearables-webapp/blob/2ed9dba6ccfee5af43d7b8129fc2de77293aa99c/plugins/meta-wearables-webapp/skills/ai-glasses-webapp-webmcp/SKILL.md"
   ],
   "evidence": [
     {

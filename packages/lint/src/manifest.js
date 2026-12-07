@@ -1,19 +1,41 @@
-// Checks an Even Hub app.json against the store rules in the device profile that
-// evenhub pack does not check. The CLI already rejects a bad package_id, edition, version,
-// name length, permission shape and a missing entrypoint.
+// Checks an Even Hub app.json against the store rules in the device profile: the required
+// min_sdk_version, which evenhub pack also checks, and submission rules pack lets through.
+// The CLI already rejects a bad package_id, edition, version, name length, permission shape
+// and a missing entrypoint.
 
-// x.y.z with an optional -prerelease and +build, as semver writes them.
-const SEMVER = /^(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/;
+// x.y.z with an optional -prerelease and +build, as semver.org defines them: no leading zeros
+// in numbers or in numeric prerelease identifiers, and no empty identifiers.
+const NUM = '(0|[1-9]\\d*)';
+const PRE = '(?:0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*)';
+const SEMVER = new RegExp(`^${NUM}\\.${NUM}\\.${NUM}(?:-(${PRE}(?:\\.${PRE})*))?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$`);
 
-// True when version is semver and sorts before the floor release.
+// Semver precedence of two prerelease tags such as "rc.1"; undefined is a release.
+function comparePrerelease(a, b) {
+  if (a === b) return 0;
+  if (a === undefined) return 1; // 0.0.14 comes after 0.0.14-rc.1
+  if (b === undefined) return -1;
+  const x = a.split('.');
+  const y = b.split('.');
+  for (let i = 0; i < Math.min(x.length, y.length); i++) {
+    if (x[i] === y[i]) continue;
+    const xn = /^\d+$/.test(x[i]);
+    const yn = /^\d+$/.test(y[i]);
+    if (xn && yn) return BigInt(x[i]) < BigInt(y[i]) ? -1 : 1;
+    if (xn !== yn) return xn ? -1 : 1; // numeric identifiers come first
+    return x[i] < y[i] ? -1 : 1;
+  }
+  return x.length - y.length;
+}
+
+// True when version is semver and sorts before the floor, build metadata ignored.
 function belowFloor(version, floor) {
   const v = typeof version === 'string' && SEMVER.exec(version);
   const f = SEMVER.exec(floor);
   if (!v || !f) return false;
   for (let i = 1; i <= 3; i++) {
-    if (Number(v[i]) !== Number(f[i])) return Number(v[i]) < Number(f[i]);
+    if (BigInt(v[i]) !== BigInt(f[i])) return BigInt(v[i]) < BigInt(f[i]);
   }
-  return v[4] !== undefined; // 0.0.14-rc.1 comes before 0.0.14
+  return comparePrerelease(v[4], f[4]) < 0;
 }
 
 const finding = (rule, severity, fact, message) => ({ rule, severity, basis: 'vendor', message, source: fact.source, grade: fact.grade });
@@ -23,15 +45,31 @@ export function checkManifest(manifest, device) {
   if (!store) throw new Error(`No store rules for ${device.name}; --manifest applies to Even Hub apps.`);
   const findings = [];
 
-  const floor = store.minSdkVersion;
+  // A rule runs only on a fact with a source. A stated floor implies the field is required,
+  // as in profiles written before minSdkVersionRequired, unless that fact says it is not.
+  const known = fact => (fact && fact.grade !== 'unknown' && fact.value != null ? fact : null);
+  const floor = known(store.minSdkVersion);
+  const requiredFact = known(store.minSdkVersionRequired);
+  const required = requiredFact ? (requiredFact.value ? requiredFact : null) : floor;
+  const basis = requiredFact ?? floor;
   const declared = manifest.min_sdk_version;
-  if (declared == null) {
-    findings.push(finding('manifest/min-sdk', 'error', floor, `app.json has no min_sdk_version. The store requires ${floor.value} or later.`));
-  } else if (typeof declared !== 'string' || !SEMVER.test(declared)) {
+  if (!basis) {
+    // Nothing known about the field.
+  } else if (declared == null) {
+    if (required) {
+      findings.push(
+        finding('manifest/min-sdk', 'error', required, 'app.json has no min_sdk_version. The store requires it: set it to the SDK version the app is built with.'),
+      );
+    }
+  } else if (typeof declared !== 'string') {
     findings.push(
-      finding('manifest/min-sdk', 'warn', floor, `min_sdk_version ${JSON.stringify(declared)} is not an x.y.z version, so the store floor ${floor.value} was not checked.`),
+      finding('manifest/min-sdk', 'error', basis, `min_sdk_version is ${JSON.stringify(declared)}, not a string. Write the SDK version as text, such as "0.0.16".`),
     );
-  } else if (belowFloor(declared, floor.value)) {
+  } else if (!SEMVER.test(declared)) {
+    findings.push(
+      finding('manifest/min-sdk', 'warn', basis, `min_sdk_version ${JSON.stringify(declared)} is not an x.y.z version. Set it to the SDK version the app is built with.`),
+    );
+  } else if (floor && belowFloor(declared, floor.value)) {
     findings.push(
       finding('manifest/min-sdk', 'error', floor, `min_sdk_version is ${declared}. The store requires ${floor.value} or later.`),
     );

@@ -50,15 +50,15 @@
       ],
       "grade": "docs",
       "source": "https://hub.evenrealities.com/docs/build/device-apis",
-      "checked": "2026-11-12",
-      "note": "Opens the system menu."
+      "checked": "2026-12-07",
+      "note": "Opens the system menu. Since SDK 0.0.14 and Even App 2.2.9 an app can add up to 10 items to it; selections arrive as menuItemClickEvent whichever container captures events."
     },
     "eventContainers": {
       "value": 1,
       "grade": "docs",
       "source": "https://hub.evenrealities.com/docs/build/device-apis",
-      "checked": "2026-11-12",
-      "note": "Only one container per page receives events."
+      "checked": "2026-12-07",
+      "note": "Only one container per page receives list and text events. Contextual menu selections reach the app whichever container captures."
     }
   },
   "limits": {
@@ -145,25 +145,31 @@
     }
   },
   "store": {
-    "minSdkVersion": {
-      "value": "0.0.14",
+    "minSdkVersionRequired": {
+      "value": true,
       "grade": "docs",
       "source": "https://hub.evenrealities.com/docs/ship/app-submission",
-      "checked": "2026-11-17",
-      "note": "Lowest min_sdk_version the review accepts in app.json. evenhub pack does not check it (CLI 0.2.0)."
+      "checked": "2026-12-07",
+      "note": "app.json must declare min_sdk_version, set to the SDK the build uses."
+    },
+    "minSdkVersion": {
+      "value": null,
+      "grade": "unknown",
+      "checked": "2026-12-07",
+      "note": "Lowest min_sdk_version the review accepts for any app. The submission page dated 2026-08-07 gave 0.0.14 (http://web.archive.org/web/20261006090239/https://hub.evenrealities.com/docs/ship/app-submission); the version of 2026-11-28 and the packaging and versioning pages state none."
     },
     "reservedName": {
       "value": "Even",
       "grade": "docs",
       "source": "https://hub.evenrealities.com/docs/ship/app-submission",
-      "checked": "2026-11-17",
+      "checked": "2026-12-07",
       "note": "A name containing it in any case is rejected, except for officially affiliated apps with written approval."
     },
     "networkWhitelist": {
       "value": true,
       "grade": "docs",
       "source": "https://hub.evenrealities.com/docs/ship/app-submission",
-      "checked": "2026-11-17",
+      "checked": "2026-12-07",
       "note": "A network permission needs a whitelist. The packaging page (https://hub.evenrealities.com/docs/ship/packaging) calls it optional."
     }
   }

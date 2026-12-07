@@ -1,11 +1,11 @@
 {
   "id": "quickstart-reads-taps-from-text-event",
   "device": "even-g2",
-  "title": "The quickstart reads taps from textEvent, but taps arrive in sysEvent",
+  "title": "The quickstart read taps from textEvent until 2026-11-28, but taps arrive in sysEvent",
   "kind": "contradiction",
-  "claim": "The Your First App page counts taps from event.textEvent and returns early when it is missing. The handle-input skill says presses on a text container arrive as event.sysEvent, and only scrolls arrive as event.textEvent.",
-  "actual": "On simulator 0.9.5 and on G2 hardware, a tap arrives as a sysEvent whose whole payload is { eventSource: 1 }. textEvent is never set, so the quickstart handler returns before counting and the counter stays at 0. Reports disagree on hardware: one report on SDK 0.0.13 sees a text-container click event and then a sysEvent for each press, and the quickstart handler would count that click. The page still reads textEvent as of 2026-11-17.",
-  "impact": "Anyone who follows the quickstart exactly gets a page that renders and ignores taps. The page is the first app most developers build.",
+  "claim": "Until its update of 2026-11-28, the Your First App page counted taps from event.textEvent and returned early when it was missing. The page of 2026-11-28 reads taps from an existing sysEvent and defaults a missing eventType to CLICK_EVENT. The handle-input skill says presses on a text container arrive as event.sysEvent, and only scrolls arrive as event.textEvent.",
+  "actual": "On simulator 0.9.5 and on G2 hardware, a tap arrives as a sysEvent whose whole payload is { eventSource: 1 }. textEvent is never set, so the old quickstart handler returned before counting and the counter stayed at 0. Reports disagree on hardware: one report on SDK 0.0.13 sees a text-container click event and then a sysEvent for each press, and the old quickstart handler would count that click. The page still read textEvent on 2026-11-17 and reads sysEvent since 2026-11-28.",
+  "impact": "Where a tap arrives only as a sysEvent, a page built from the quickstart before 2026-11-28 renders and ignores taps, and apps copied from it still do.",
   "workaround": "Read presses from sysEvent with eventType ?? 0, as the handle-input skill does. If a text-container click can also arrive, act on only one of the two.",
   "docs": [
     "https://hub.evenrealities.com/docs/get-started/quickstart/first-app",
