@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>sdk-refused-later</title>
+<script>
+  // Sends what the Even Hub SDK sends to its host.
+  const send = (method, data) =>
+    window.flutter_inappwebview.callHandler('evenAppMessage', JSON.stringify({ type: 'call_even_app_method', method, data }));
+  // A valid page, then a rebuild and a text update the SDK refused (SDK 0.0.16 messages).
+  send('createStartUpPageContainer', {"containerTotalNum":1,"textObject":[{"xPosition":0,"yPosition":0,"width":576,"height":288,"containerID":1,"containerName":"t1","content":"Timer running","isEventCapture":1}]});
+  console.error('[EvenHub:DUPLICATE_MENU_ITEM_ID] menuObject.menuItems[1] duplicates top-level itemID 7.');
+  console.error('[EvenHub:INVALID_TEXT_BRIGHTNESS] textColor 7 must be an integer from 0 to 4.');
+</script>

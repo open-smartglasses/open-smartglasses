@@ -27,7 +27,7 @@ error  text/min-size  1 text node(s) in controls below the 14px minimum for inte
 
 Each finding says where its threshold comes from: a vendor rule, a value derived from vendor guidance, or a project rule. Add `--json` for machine-readable output. The exit code is 1 when an error-level rule fails.
 
-For Meta Ray-Ban Display it renders the first screen and runs 15 rules for text, color, layout and input. For Even G2 it stands in for the Even host, records the page the app builds, and runs 9 rules for the limits of that page. It then taps the app in the form the glasses send and in the forms apps often expect, and reports an app that answers only the wrong ones. Run it on a local build or with a test backend: the taps reach the app. `--manifest` checks `app.json` for the required `min_sdk_version` and for submission rules that `evenhub pack` lets through. The [guidelines](./guidelines) explain each one and give its source.
+For Meta Ray-Ban Display it renders the first screen and runs 15 rules for text, color, layout and input. For Even G2 it stands in for the Even host, records the glasses page the app builds for its Plugin experience, and runs 13 rules for the limits of that page and its contextual menu, including calls the SDK refused. Widgets are not checked. It then taps the app in the form the glasses send and in the forms apps often expect, and reports an app that answers only the wrong ones. Run it on a local build or with a test backend: the taps reach the app. `--manifest` checks `app.json` for the required `min_sdk_version` and for submission rules that `evenhub pack` lets through. The [guidelines](./guidelines) explain each one and give its source.
 
 ## Use with a coding agent
 

@@ -40,11 +40,24 @@ const rect = c => ({
   eventCapture: c.isEventCapture === 1,
 });
 
+// textColor is text brightness, 0 to 4 (SDK 0.0.14+). Left out, it is undefined: the host
+// uses its default on a new page and keeps the current level on an update. An explicit null
+// is kept: SDK 0.0.16 passes null and strings through to the host on a new page, and refuses
+// null on a text update.
+const textColor = c => (c && typeof c === 'object' && 'textColor' in c ? c.textColor : undefined);
+
 function toPage(data) {
   const containers = [];
   for (const c of data?.textObject ?? []) {
     const content = c.content ?? '';
-    containers.push({ kind: 'text', ...rect(c), content, createdChars: [...content].length, createdBytes: utf8Bytes(content) });
+    containers.push({
+      kind: 'text',
+      ...rect(c),
+      content,
+      createdChars: [...content].length,
+      createdBytes: utf8Bytes(content),
+      textColor: textColor(c),
+    });
   }
   for (const c of data?.listObject ?? []) {
     containers.push({ kind: 'list', ...rect(c), items: c.itemContainer?.itemName ?? [] });
@@ -53,26 +66,46 @@ function toPage(data) {
   return containers;
 }
 
+// The contextual menu items a page declares (SDK 0.0.14+), or null when it declares none.
+// Each create or rebuild replaces the menu: one without menuObject clears it.
+function toMenu(data) {
+  const items = data?.menuObject?.menuItems;
+  if (!Array.isArray(items)) return null;
+  return items.map(item => ({ name: item?.itemName ?? '', id: item?.itemID }));
+}
+
 // Replays the recorded calls: the last page created or rebuilt, with later text updates applied.
 // The host counts text in UTF-8 bytes.
 export const utf8Bytes = s => new TextEncoder().encode(s).length;
 
 export function replay(calls) {
   let containers = null;
+  let menu = null;
   let pages = 0;
   const updates = [];
   for (const { method, data } of calls) {
     if (method === 'createStartUpPageContainer' || method === 'rebuildPageContainer') {
       containers = toPage(data);
+      menu = toMenu(data);
       pages++;
     } else if (method === 'textContainerUpgrade' && containers) {
       const content = data?.content ?? '';
-      updates.push({ id: data?.containerID ?? null, name: data?.containerName ?? '', content });
+      updates.push({ id: data?.containerID ?? null, name: data?.containerName ?? '', content, textColor: textColor(data) });
       const target = containers.find(c => c.kind === 'text' && (c.id === data?.containerID || c.name === data?.containerName));
       if (target) target.content = content;
     }
   }
-  return { containers, pages, updates };
+  return { containers, menu, pages, updates };
+}
+
+// The SDK (0.0.14+) checks a page, a menu and a text update before they reach the host. On a
+// violation the call fails without reaching the host, and the SDK logs one console error:
+// "[EvenHub:TOO_MANY_MENU_ITEMS] menuObject has 11 menuItems. The maximum is 10."
+// Seen with SDK 0.0.16.
+const SDK_ERROR = /^\[EvenHub:([A-Z_]+)\]\s*(.*)$/s;
+export function sdkError(text) {
+  const match = SDK_ERROR.exec(text);
+  return match ? { code: match[1], message: match[2] } : null;
 }
 
 // A single tap as the host sends it, and as an app might expect it. The host leaves out
@@ -154,7 +187,7 @@ async function callsAfter(context, url, settleMs, data) {
 // a fresh load, compared with a load that gets no event, and an answer to a form other than
 // the device form is checked once more before it counts.
 async function probeTaps(page, context, url, containers, settleMs) {
-  const capturing = containers?.filter(c => c.eventCapture) ?? [];
+  const capturing = containers?.filter(capturesInput) ?? [];
   if (capturing.length !== 1) return null;
   const forms = tapForms(capturing[0]);
   const immediate = await inject(page, forms.device);
@@ -172,10 +205,19 @@ async function probeTaps(page, context, url, containers, settleMs) {
   return taps;
 }
 
+// The containers that receive list and text input. Event routing covers text and list
+// containers only, so isEventCapture on an image container does not count.
+export const capturesInput = c => c.eventCapture && c.kind !== 'image';
+
 export async function captureEven(browser, url, device, { settleMs = 2500, taps = true } = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   try {
     const page = await context.newPage();
+    const sdkErrors = [];
+    page.on('console', message => {
+      const error = message.type() === 'error' && sdkError(message.text());
+      if (error) sdkErrors.push(error);
+    });
     await page.addInitScript(hostStub);
     await page.goto(url, { waitUntil: 'load', timeout: 30000 });
     await page.waitForTimeout(settleMs);
@@ -186,6 +228,7 @@ export async function captureEven(browser, url, device, { settleMs = 2500, taps 
       title: await page.title(),
       methods: [...new Set(calls.map(c => c.method))],
       ...shown,
+      sdkErrors: [...sdkErrors],
       taps: taps ? await probeTaps(page, context, url, shown.containers, settleMs) : null,
     };
   } finally {

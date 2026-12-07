@@ -21,7 +21,7 @@ Renders the first screen at 600×600 and runs 15 rules for text size and weight,
 
 ## Even G2
 
-Stands in for the Even host, records the page the app builds, and checks it against the limits of Even Hub: container counts, bounds, image size, event capture, list and text length in UTF-8 bytes.
+Stands in for the Even host, records the glasses page the app builds for its Plugin experience, and checks it against the limits of Even Hub: container counts, bounds, image size, event capture, list and text length in UTF-8 bytes, text brightness (`textColor`), and the contextual menu (item count, name length in UTF-8 bytes, item IDs). SDK 0.0.14 and later refuse a bad menu, an out-of-range `textColor` number and other page errors such as a repeated `zOrderIndex` before calling the host, and log an `[EvenHub:CODE]` console error; the lint reports those too (`sdk/refused` for codes no other rule covers). SDK 0.0.16 passes a `null` or string `textColor` on a new page through to the host, where the lint checks it. Widgets (`widget/layout.json`) have limits of their own and are not checked.
 
 Then it taps the event container as the glasses send a tap, with no `eventType`, and in the forms apps often expect. An app that calls the host only after the latter is reported. The taps reach the app, so run the check on a local build or with a test backend, or pass `--no-taps`.
 

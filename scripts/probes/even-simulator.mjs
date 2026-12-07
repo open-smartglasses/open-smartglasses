@@ -4,6 +4,9 @@
 //     what a tap and a double tap deliver
 //   hot-reload-blank-display
 //     creating the page again in the same launch and after a reload
+//   long-press-routing-disagrees
+//     where a long press and its release arrive, and whether the release still arrives when
+//     the app rebuilds its page between the two (it does on the second long press)
 //
 //   node scripts/probes/even-simulator.mjs --simulator <path to evenhub-simulator binary> [--sdk 0.0.16] [--reloads 3] [--container text|list]
 //
@@ -47,12 +50,21 @@ const app = `<!doctype html>
   if (load === 1) log('create-again', { load, result: await bridge.createStartUpPageContainer(page('again')) });
   if (load > 1) log('rebuild', { load, result: await bridge.rebuildPageContainer(page('rebuild')) });
 
-  bridge.onEvenHubEvent(event => {
+  let longPresses = 0;
+  let pressOpen = false;
+  bridge.onEvenHubEvent(async event => {
     const parts = {};
     for (const key of ['sysEvent', 'textEvent', 'listEvent']) {
       if (event[key]) parts[key] = { keys: Object.keys(event[key]), value: event[key] };
     }
     log('event', parts);
+    // One press counts once, whichever envelopes carry it.
+    const types = [event.sysEvent, event.textEvent, event.listEvent].map(e => e?.eventType);
+    if (types.includes(10)) pressOpen = false;
+    if (types.includes(9) && !pressOpen) {
+      pressOpen = true;
+      if (++longPresses === 2) log('mid-press-rebuild', { result: await bridge.rebuildPageContainer(page('mid-press')) });
+    }
   });
 
   if (load <= ${RELOADS}) setTimeout(() => location.reload(), 1500);
@@ -120,6 +132,27 @@ try {
   const afterClick = (await logs(port)).length;
   await api(port, '/api/input', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'double_click' }) });
   await sleep(1500);
+  const afterDoubleClick = (await logs(port)).length;
+  // Two long presses over the automation API (simulator 0.9.1+; older ones answer 400). The
+  // app rebuilds its page when the second one starts.
+  const afterPress = [];
+  let longPressError = null;
+  for (let i = 0; i < 2 && !longPressError; i++) {
+    for (const action of ['long_press', 'long_press_release']) {
+      try {
+        await api(port, '/api/input', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action }) });
+      } catch (error) {
+        // Only a 400 on the first long_press means the simulator lacks the action.
+        if (i === 0 && action === 'long_press' && /: 400$/.test(error.message)) {
+          longPressError = error.message;
+          break;
+        }
+        throw error;
+      }
+      await sleep(1500);
+    }
+    if (!longPressError) afterPress.push((await logs(port)).length);
+  }
 
   const all = await logs(port);
   const pick = (from, to) => all.slice(from, to);
@@ -128,7 +161,13 @@ try {
     simulator: simVersion,
     pages: all.filter(l => ['create', 'create-again', 'rebuild'].includes(l.what)).map(({ what, load, result }) => ({ what, load, result })),
     click: { events: pick(before, afterClick).filter(l => l.what === 'event'), raw: pick(before, afterClick).filter(l => l.what === 'raw') },
-    doubleClick: { events: pick(afterClick).filter(l => l.what === 'event'), raw: pick(afterClick).filter(l => l.what === 'raw') },
+    doubleClick: { events: pick(afterClick, afterDoubleClick).filter(l => l.what === 'event'), raw: pick(afterClick, afterDoubleClick).filter(l => l.what === 'raw') },
+    ...(longPressError
+      ? { longPress: { unsupported: longPressError } }
+      : {
+          longPress: { events: pick(afterDoubleClick, afterPress[0]).filter(l => l.what === 'event'), raw: pick(afterDoubleClick, afterPress[0]).filter(l => l.what === 'raw') },
+          longPressWithRebuild: pick(afterPress[0], afterPress[1]).filter(l => l.what !== 'raw'),
+        }),
   };
   console.log(JSON.stringify(result, null, 2));
 } finally {

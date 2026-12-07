@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>menu</title>
+<script>
+  // Sends what the Even Hub SDK sends to its host.
+  const send = (method, data) =>
+    window.flutter_inappwebview.callHandler('evenAppMessage', JSON.stringify({ type: 'call_even_app_method', method, data }));
+  // 11 menu items; the last name is 11 Hangul syllables, 33 bytes.
+  send('createStartUpPageContainer', {"containerTotalNum":1,"textObject":[{"xPosition":0,"yPosition":0,"width":576,"height":288,"containerID":1,"containerName":"t1","content":"Timer running","isEventCapture":1}],"menuObject":{"menuItems":[{"itemName":"Item 1","itemID":1},{"itemName":"Item 2","itemID":2},{"itemName":"Item 3","itemID":3},{"itemName":"Item 4","itemID":4},{"itemName":"Item 5","itemID":5},{"itemName":"Item 6","itemID":6},{"itemName":"Item 7","itemID":7},{"itemName":"Item 8","itemID":8},{"itemName":"Item 9","itemID":9},{"itemName":"Item 10","itemID":10},{"itemName":"가나다라마바사아자차카","itemID":11}]}});
+</script>

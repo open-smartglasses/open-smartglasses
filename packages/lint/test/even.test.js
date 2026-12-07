@@ -35,6 +35,13 @@ const cases = [
   ['name.html', ['error container/name']],
   ['capture-none.html', ['error input/event-capture']],
   ['capture-two.html', ['error input/event-capture']],
+  ['capture-image-only.html', ['error input/event-capture']],
+  ['menu.html', ['error menu/length', 'error menu/length']],
+  ['menu-id.html', ['error menu/item-id', 'error menu/item-id']],
+  ['text-color.html', ['error text/brightness']],
+  ['sdk-refused.html', ['warn page/none', 'error menu/length']],
+  ['sdk-refused-later.html', ['error menu/item-id', 'error text/brightness']],
+  ['sdk-refused-zorder.html', ['error sdk/refused']],
   ['list.html', ['error list/length', 'error list/length', 'info input/many-choices']],
   ['list-korean.html', ['error list/length']],
   ['choices.html', ['info input/many-choices']],
@@ -59,6 +66,52 @@ test('findings carry the fact from the device profile', async () => {
   assert.equal(finding.grade, 'docs');
   assert.match(finding.source, /hub\.evenrealities\.com/);
   assert.deepEqual(finding.nodes, [{ selector: 'image "i2"', text: '400x200' }]);
+});
+
+test('isEventCapture on an image container is not counted', async () => {
+  assert.deepEqual((await run('capture-image.html')).findings, []);
+});
+
+test('a page with no capturing container says menu selections still arrive', async () => {
+  const [finding] = (await run('capture-none.html')).findings;
+  assert.match(finding.message, /no target/);
+  assert.match(finding.message, /menu selections still arrive/);
+});
+
+test('menu findings name the items and cite the contextual menu page', async () => {
+  const [count, names] = (await run('menu.html')).findings;
+  assert.match(count.message, /11 items\. An app adds 10 at most/);
+  assert.match(count.source, /docs\/build\/contextual-menu$/);
+  assert.deepEqual(names.nodes, [{ selector: '33 bytes', text: '가나다라마바사아자차카' }]);
+  const [invalid, repeated] = (await run('menu-id.html')).findings;
+  assert.deepEqual(
+    invalid.nodes.map(n => n.text),
+    ['itemID 0', 'itemID 1.5', 'itemID 4294967296'],
+  );
+  assert.deepEqual(repeated.nodes, [{ selector: 'menu item "Again"', text: 'itemID 7' }]);
+});
+
+test('textColor is checked on new containers and on updates', async () => {
+  const [finding] = (await run('text-color.html')).findings;
+  assert.deepEqual(finding.nodes, [
+    { selector: 'text "t1"', text: 'textColor 5' },
+    { selector: 'text "t4"', text: 'textColor "2"' },
+    { selector: 'text "t2"', text: 'textColor -1' },
+    { selector: 'text "t3"', text: 'textColor null' },
+  ]);
+  assert.match(finding.source, /docs\/build\/display$/);
+});
+
+test('a call the SDK refused is reported from its console error', async () => {
+  const [none, menu] = (await run('sdk-refused.html')).findings;
+  assert.match(none.message, /No glasses page reached the host.*The SDK logged TOO_MANY_MENU_ITEMS/);
+  assert.match(menu.message, /menuObject has 11 menuItems/);
+});
+
+test('the menu follows the last page: a rebuild without menuObject clears it', () => {
+  const bad = { menuObject: { menuItems: [{ itemName: 'a', itemID: 0 }] } };
+  assert.deepEqual(replay([{ method: 'createStartUpPageContainer', data: bad }]).menu, [{ name: 'a', id: 0 }]);
+  assert.equal(replay([{ method: 'createStartUpPageContainer', data: bad }, { method: 'rebuildPageContainer', data: {} }]).menu, null);
 });
 
 test('the page checked is the last one the app built', async () => {

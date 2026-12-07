@@ -18,7 +18,7 @@
         "even-g2"
       ],
       "why": "The manifest check leaves to evenhub pack what the CLI validates. See the store notes in data/devices/even-g2.json and data/records/even-g2/examples-declare-sdk-below-store-floor.json.",
-      "seen": "0.2.0"
+      "seen": "0.3.1"
     },
     {
       "type": "npm",

@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>menu-id</title>
+<script>
+  // Sends what the Even Hub SDK sends to its host.
+  const send = (method, data) =>
+    window.flutter_inappwebview.callHandler('evenAppMessage', JSON.stringify({ type: 'call_even_app_method', method, data }));
+  // itemID 0, a fraction, one past uint32, and 7 twice.
+  send('createStartUpPageContainer', {"containerTotalNum":1,"textObject":[{"xPosition":0,"yPosition":0,"width":576,"height":288,"containerID":1,"containerName":"t1","content":"Timer running","isEventCapture":1}],"menuObject":{"menuItems":[{"itemName":"Zero","itemID":0},{"itemName":"Half","itemID":1.5},{"itemName":"Big","itemID":4294967296},{"itemName":"Seven","itemID":7},{"itemName":"Again","itemID":7}]}});
+</script>

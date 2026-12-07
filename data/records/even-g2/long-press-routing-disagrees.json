@@ -1,0 +1,32 @@
+{
+  "id": "long-press-routing-disagrees",
+  "device": "even-g2",
+  "title": "Official skills and docs disagree on where a long press arrives and whether CI can send one",
+  "kind": "contradiction",
+  "claim": "The handle-input skill says LONG_PRESS_EVENT (9) and LONG_PRESS_RELEASE_EVENT (10) are ordinary list, text or system events routed like any other gesture, and that the release never arrives if the page is rebuilt between the two. The Device APIs page of 2026-11-28 says both always arrive on sysEvent whichever container captures, and that a rebuild while the finger is down still delivers the release. The simulator-automation skill says the automation API cannot send either event and rejects long_press; the Simulator page and the changelog list long_press and long_press_release on that API since simulator 0.9.1.",
+  "actual": "In simulator 0.9.5 with SDK 0.0.16, long_press and long_press_release over the automation API each delivered one sysEvent, eventType 9 then 10, with a text container and with a list container capturing. A rebuild made when the 9 arrived did not stop the 10. The events carried no eventSource. This matches the Device APIs page in the simulator. Where the pair arrives on the glasses, and whether the release survives a rebuild there, is not verified.",
+  "impact": "An app written from the docs reads the pair from sysEvent only, and misses it if the glasses route it as the skill says. An app written from the docs also expects a release after every rebuild; if the skill is right, a press started before a rebuild in the foreground never ends. An agent that follows the simulator-automation skill leaves long-press handling out of CI it could cover.",
+  "workaround": "Read eventType 9 and 10 from sysEvent, textEvent and listEvent. Ignore a second start while a press is open and a release with none open, so one press counts once whichever envelopes carry it. Do not leave state that only the release can clear: end an open press when you rebuild the page and on FOREGROUND_EXIT_EVENT. Drive the pair in CI with long_press and long_press_release on simulator 0.9.1 or later.",
+  "repro": "scripts/probes/even-simulator.mjs",
+  "docs": [
+    "https://github.com/even-realities/everything-evenhub/blob/ff9d3b9a8861cd4a71032c16657a3352f8733cb2/plugins/everything-evenhub/skills/handle-input/SKILL.md",
+    "https://github.com/even-realities/everything-evenhub/blob/ff9d3b9a8861cd4a71032c16657a3352f8733cb2/plugins/everything-evenhub/skills/simulator-automation/SKILL.md",
+    "https://hub.evenrealities.com/docs/build/device-apis",
+    "https://hub.evenrealities.com/docs/test/simulator",
+    "https://hub.evenrealities.com/docs/reference/changelog"
+  ],
+  "evidence": [
+    {
+      "level": "simulator",
+      "result": "reproduced",
+      "date": "2026-12-08",
+      "versions": {
+        "sdk": "0.0.16",
+        "simulator": "0.9.5",
+        "os": "Windows 11"
+      },
+      "source": "scripts/probes/even-simulator.mjs",
+      "note": "Run with --container text and --container list. Raw host messages: [\"sysEvent\",{\"eventType\":9}] and [\"sysEvent\",{\"eventType\":10}] in both runs. The app rebuilt its page when the second press started; rebuildPageContainer returned true and the release still arrived."
+    }
+  ]
+}

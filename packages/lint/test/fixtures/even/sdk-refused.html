@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>sdk-refused</title>
+<script>
+  // Sends what the Even Hub SDK sends to its host.
+  const send = (method, data) =>
+    window.flutter_inappwebview.callHandler('evenAppMessage', JSON.stringify({ type: 'call_even_app_method', method, data }));
+  // SDK 0.0.14 and later check the menu before calling the host. On a violation the call
+  // fails, nothing reaches the host, and the SDK logs this (SDK 0.0.16).
+  console.error('[EvenHub:TOO_MANY_MENU_ITEMS] menuObject has 11 menuItems. The maximum is 10.');
+</script>

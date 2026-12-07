@@ -4,7 +4,7 @@
   "title": "Official templates break the store's name rule, and the CLI packed one",
   "kind": "contradiction",
   "claim": "The App Submission & QA Guidelines say a name that contains \"Even\" is rejected automatically, unless the app is officially affiliated with written approval. The four official templates in evenhub-templates have names that contain \"Even\". The version of that page dated 2026-08-07, archived on 2026-10-06, also gave 0.0.14 as the lowest min_sdk_version, while the templates declare 0.0.10, the quickstart skill said 0.0.12 (0.0.16 since 2026-12-04) and the packaging page's example 0.0.7. The page of 2026-11-28 states no lowest value: it asks for the SDK the build uses, and the versioning page warns against raising min_sdk_version without need.",
-  "actual": "evenhub pack 0.2.0 packed the minimal template's app.json, name included and min_sdk_version 0.0.10, with only a warning that min_app_version 2.0.0 was raised to 2.2.10. It rejected the same file with a 26-character name. Whether review now rejects a low min_sdk_version is not known.",
+  "actual": "evenhub pack 0.2.0 and 0.3.1 packed the minimal template's app.json, name included and min_sdk_version 0.0.10, with only a warning that min_app_version 2.0.0 was raised to 2.2.10. Both rejected the same file with a longer name; 0.3.1 says a name must be 20 characters or fewer. Whether review now rejects a low min_sdk_version is not known.",
   "impact": "An app started from an official template can pack and reach review with a name the guidelines say is rejected.",
   "workaround": "Unless the app is officially affiliated with written approval, rename it before submitting, and set min_sdk_version to the SDK the app is built with. osg-lint --device even-g2 --manifest app.json checks the name and that min_sdk_version is present.",
   "repro": "Run evenhub pack app.json dist on the minimal template's app.json.",
@@ -24,6 +24,13 @@
       "date": "2026-11-17",
       "versions": { "cli": "0.2.0", "os": "Windows 11" },
       "note": "The minimal template's app.json packed with only a warning that min_app_version 2.0.0 was raised to 2.2.10. The same file with a 26-character name was rejected."
+    },
+    {
+      "level": "runtime",
+      "result": "reproduced",
+      "date": "2026-12-08",
+      "versions": { "cli": "0.3.1", "os": "Windows 11" },
+      "note": "The minimal template's app.json at 8cb0135, unchanged on main, packed with exit code 0 and one warning: min_app_version 2.0.0 is below SDK 0.0.16's floor and 2.2.10 was stamped. Nothing about the name or min_sdk_version 0.0.10. With --sdk-ver 0.0.10 it stamped 2.2.5 instead. A 25-character name was rejected: \"name: must be 20 characters or fewer\"; a 20-character one packed."
     }
   ]
 }

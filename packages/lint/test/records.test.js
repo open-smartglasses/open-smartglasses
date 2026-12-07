@@ -17,7 +17,8 @@ const dir = path.join(root, 'data/records');
 const files = readdirSync(dir, { withFileTypes: true })
   .filter(e => e.isDirectory())
   .flatMap(e => readdirSync(path.join(dir, e.name)).filter(f => f.endsWith('.json')).map(f => `${e.name}/${f}`));
-const today = new Date().toISOString().slice(0, 10);
+// Evidence is dated where it was seen. The latest date anywhere is today's date at UTC+14.
+const today = new Date(Date.now() + 14 * 3600000).toISOString().slice(0, 10);
 
 test('there are records', () => assert.ok(files.length > 0));
 

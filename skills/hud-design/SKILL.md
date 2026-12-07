@@ -40,7 +40,7 @@ If the user has not said which device, ask. Then read the note for that platform
 - Never set text in a control below the vendor minimum: 14px on Meta Ray-Ban Display.
 - Weight 400 or heavier. No thin or light weights, no condensed faces.
 - Let text wrap. No fixed-height text boxes.
-- On Even G2 the font is fixed. Count characters instead: about 400 to 500 fill the screen, and a list item holds 64.
+- On Even G2 the font is fixed. Count characters instead: in the Plugin experience about 400 to 500 fill the screen, and a list item holds 64.
 
 ## Color and light
 
@@ -57,7 +57,7 @@ If the user has not said which device, ask. Then read the note for that platform
 - Avoid text entry. Offer choices, voice, or a step on the phone. No password or date fields.
 - Do not add Back, Home or Close buttons. The system gesture does that.
 - On Meta Ray-Ban Display, use plain focusable HTML and let the built-in navigation move focus. No positive `tabindex`, no custom arrow-key focus manager. Give every control an accessible name. Keep history to 5 entries.
-- On Even G2, only one container per page receives events, and a page holds 4 image containers and 8 others at most.
+- On Even G2, in the Plugin experience only one container per page receives events, and a page holds 4 image containers and 8 others at most. A Widget takes no input and has its own layout limits: see the platform note.
 
 ## Layout
 

@@ -38,7 +38,7 @@ Each finding has a `severity`, a `basis` and a `grade`.
 | | `project` | This project's number. No vendor gives one. |
 | `grade` | `docs`, `press`, ... | How well the device fact behind the number is established. |
 
-On Meta Ray-Ban Display, open `screen.png` and look at it. On Even G2 there is no screenshot; the lint reports the containers of the page the app built. The lint checks the first screen only; move through the other screens and run it on each URL or state you can reach.
+On Meta Ray-Ban Display, open `screen.png` and look at it. On Even G2 there is no screenshot; the lint reports the containers of the glasses page the app built. It does not check Widgets. The lint checks the first screen only; move through the other screens and run it on each URL or state you can reach.
 
 ## 3. Check what the lint cannot
 
@@ -50,7 +50,7 @@ On Meta Ray-Ban Display, open `screen.png` and look at it. On Even G2 there is n
 - [ ] State is not shown by color alone.
 - [ ] No more than 7 choices on a screen.
 - [ ] No custom arrow-key focus manager on Meta Ray-Ban Display. History stays within 5 entries.
-- [ ] On Even G2: 4 image containers and 8 others at most, lists of 20 items and 64 characters at most, one container receiving events.
+- [ ] On Even G2, in the Plugin experience: 4 image containers and 8 others at most, lists of 20 items and 64 characters at most, one text or list container receiving events. A Widget takes no input and has limits of its own; see the Even G2 platform note.
 - [ ] Sensor and location permissions are asked inside a user action.
 - [ ] Nothing is captured before the wearer starts it. Nobody is identified by face or voice.
 - [ ] The app still works with permissions denied.

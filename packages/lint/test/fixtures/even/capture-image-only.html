@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>capture-image-only</title>
+<script>
+  // Sends what the Even Hub SDK sends to its host.
+  const send = (method, data) =>
+    window.flutter_inappwebview.callHandler('evenAppMessage', JSON.stringify({ type: 'call_even_app_method', method, data }));
+  // Only an image container sets isEventCapture, so no container takes list or text input.
+  send('createStartUpPageContainer', {"containerTotalNum":2,"textObject":[{"xPosition":0,"yPosition":0,"width":576,"height":288,"containerID":1,"containerName":"t1","content":"Timer running","isEventCapture":0}],"imageObject":[{"xPosition":476,"yPosition":0,"width":100,"height":50,"containerID":2,"containerName":"i2","isEventCapture":1}]});
+</script>

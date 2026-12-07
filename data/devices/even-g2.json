@@ -128,6 +128,30 @@
       "grade": "docs",
       "source": "https://hub.evenrealities.com/docs/build/display",
       "checked": "2026-11-12"
+    },
+    "textBrightness": {
+      "value": [
+        0,
+        4
+      ],
+      "grade": "docs",
+      "source": "https://hub.evenrealities.com/docs/build/display",
+      "checked": "2026-12-08",
+      "note": "textColor on a text container or a text update, an integer (SDK 0.0.14+). 0 is the dimmest level, not unset. The docs say other values never reach the glasses. SDK 0.0.16 refuses numbers outside the range before they reach the host, but passes null or a string through on a new page."
+    },
+    "menuItems": {
+      "value": 10,
+      "grade": "docs",
+      "source": "https://hub.evenrealities.com/docs/build/contextual-menu",
+      "checked": "2026-12-08",
+      "note": "Items an app adds to the contextual menu with menuObject (SDK 0.0.14+, Even App 2.2.9+). Each itemID is a non-zero uint32, unique in the menu. The SDK refuses a page that breaks either rule."
+    },
+    "menuItemNameBytes": {
+      "value": 32,
+      "grade": "docs",
+      "source": "https://hub.evenrealities.com/docs/build/contextual-menu",
+      "checked": "2026-12-08",
+      "note": "UTF-8 bytes per menu item name."
     }
   },
   "hardware": {

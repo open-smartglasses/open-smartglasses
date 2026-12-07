@@ -1,5 +1,5 @@
 import { SNAP_DESIGN } from '../sources.js';
-import { utf8Bytes } from '../capture-even.js';
+import { utf8Bytes, capturesInput } from '../capture-even.js';
 import { loadRecord } from '../records.js';
 
 const CHOICE_LIMIT = 7;
@@ -27,19 +27,28 @@ const vendor = (fact, message, nodes) => ({
   ...(nodes ? { nodes } : {}),
 });
 
+// Console errors the SDK logged when it refused a call before it reached the host.
+const refused = (page, codes) => (page.sdkErrors ?? []).filter(e => codes.includes(e.code));
+const refusals = (fact, errors) =>
+  errors.map(e => vendor(fact, `The SDK refused a call before it reached the host: ${e.message} (${e.code})`));
+
+// Only the Plugin experience is checked: the page the app builds from its web view. A Widget
+// is declared in widget/layout.json and widget/manifest.json and has its own limits.
 export const noPage = {
   id: 'page/none',
   run({ page }) {
     if (page.containers) return [];
-    return [
-      {
-        severity: 'warn',
-        basis: 'project',
-        message: page.methods.length
-          ? 'The app called the host but created no page while loading. Nothing was checked.'
-          : 'The app made no Even Hub calls while loading. Nothing was checked.',
-      },
-    ];
+    const codes = [...new Set((page.sdkErrors ?? []).map(e => e.code))];
+    let message;
+    if (codes.length) {
+      message = `No glasses page reached the host, so none was checked. The SDK logged ${codes.join(', ')}: it refuses a call that breaks its checks before the call reaches the host.`;
+    } else if (page.methods.length) {
+      message = 'The app called the host but created no glasses page while loading. Nothing was checked.';
+    } else {
+      message =
+        'The app made no Even Hub calls while loading, so it built no glasses page. Nothing was checked. An app that offers only a Widget may have no glasses page of its own; the lint does not check Widgets.';
+    }
+    return [{ severity: 'warn', basis: 'project', message }];
   },
 };
 
@@ -112,17 +121,85 @@ export const eventCapture = {
   id: 'input/event-capture',
   run({ page, device }) {
     const fact = device.input.eventContainers;
-    const capturing = page.containers.filter(c => c.eventCapture);
+    const capturing = page.containers.filter(capturesInput);
     if (capturing.length === fact.value) return [];
     return [
       vendor(
         fact,
         capturing.length
-          ? `${capturing.length} containers capture events. Exactly one must.`
-          : 'No container captures events, so the app receives no gestures.',
+          ? `${capturing.length} text or list containers capture events. Exactly one must.`
+          : 'No text or list container captures events, so list and text input have no target: presses, double presses and scrolls are routed through the capturing container. Contextual menu selections still arrive.',
         capturing.map(label),
       ),
     ];
+  },
+};
+
+const isMenuId = id => Number.isInteger(id) && id > 0 && id <= 0xffffffff;
+
+export const menuLength = {
+  id: 'menu/length',
+  run({ page, device }) {
+    const { menuItems, menuItemNameBytes } = device.limits;
+    const findings = refusals(menuItems, refused(page, ['TOO_MANY_MENU_ITEMS', 'INVALID_MENU_ITEM_NAME']));
+    const menu = page.menu ?? [];
+    if (menu.length > menuItems.value) {
+      findings.push(vendor(menuItems, `The contextual menu has ${menu.length} items. An app adds ${menuItems.value} at most.`));
+    }
+    const long = menu.filter(item => utf8Bytes(String(item.name)) > menuItemNameBytes.value);
+    if (long.length) {
+      findings.push(
+        vendor(
+          menuItemNameBytes,
+          `${long.length} menu item name(s) longer than ${menuItemNameBytes.value} bytes. ${BYTES_HINT}`,
+          long.map(item => ({ selector: `${utf8Bytes(String(item.name))} bytes`, text: short(String(item.name)) })),
+        ),
+      );
+    }
+    return findings;
+  },
+};
+
+export const menuItemId = {
+  id: 'menu/item-id',
+  run({ page, device }) {
+    const fact = device.limits.menuItems;
+    const findings = refusals(fact, refused(page, ['INVALID_MENU_ITEM_ID', 'DUPLICATE_MENU_ITEM_ID']));
+    const menu = page.menu ?? [];
+    const node = item => ({ selector: `menu item "${short(String(item.name))}"`, text: `itemID ${JSON.stringify(item.id ?? null)}` });
+    const invalid = menu.filter(item => !isMenuId(item.id));
+    if (invalid.length) {
+      findings.push(vendor(fact, `${invalid.length} menu item(s) without a valid itemID: a non-zero integer that fits in 32 bits.`, invalid.map(node)));
+    }
+    const seen = new Set();
+    const repeated = menu.filter(item => isMenuId(item.id) && (seen.has(item.id) || !seen.add(item.id)));
+    if (repeated.length) {
+      findings.push(vendor(fact, `${repeated.length} menu item(s) reuse an itemID. Each must be unique.`, repeated.map(node)));
+    }
+    return findings;
+  },
+};
+
+export const textBrightness = {
+  id: 'text/brightness',
+  run({ page, device }) {
+    const fact = device.limits.textBrightness;
+    const [min, max] = fact.value;
+    const findings = refusals(fact, refused(page, ['INVALID_TEXT_BRIGHTNESS']));
+    const bad = c => c.textColor !== undefined && !(Number.isInteger(c.textColor) && c.textColor >= min && c.textColor <= max);
+    const created = (page.containers ?? []).filter(c => c.kind === 'text' && bad(c));
+    const updates = page.updates.filter(bad);
+    const nodes = [...created, ...updates].map(c => ({ selector: `text "${c.name || c.id}"`, text: `textColor ${JSON.stringify(c.textColor)}` }));
+    if (nodes.length) {
+      findings.push(
+        vendor(
+          fact,
+          `${nodes.length} textColor value(s) that are not a whole number from ${min} to ${max}. textColor is text brightness. Leave it out to get the default on a new page, or to keep the current level on an update.`,
+          nodes,
+        ),
+      );
+    }
+    return findings;
   },
 };
 
@@ -237,10 +314,36 @@ export const tapForm = {
   },
 };
 
-// The rules after the first need a page.
+// Codes the menu and brightness rules report. Any other code the SDK logged, such as a
+// z-order violation, is reported here: a refused rebuild or update leaves the last page in
+// place, so the page rules alone would pass.
+const HANDLED = ['TOO_MANY_MENU_ITEMS', 'INVALID_MENU_ITEM_NAME', 'INVALID_MENU_ITEM_ID', 'DUPLICATE_MENU_ITEM_ID', 'INVALID_TEXT_BRIGHTNESS'];
+const SDK_CHECKS = 'https://hub.evenrealities.com/docs/build/display';
+
+export const sdkRefused = {
+  id: 'sdk/refused',
+  run({ page }) {
+    return (page.sdkErrors ?? [])
+      .filter(e => !HANDLED.includes(e.code))
+      .map(e => ({
+        severity: 'error',
+        basis: 'vendor',
+        message: `The SDK refused a call before it reached the host: ${e.message} (${e.code})`,
+        source: SDK_CHECKS,
+        grade: 'docs',
+      }));
+  },
+};
+
+// Most rules need a page. The menu and brightness rules also report what the SDK refused, which
+// leaves no page when the first one is refused.
 const needsPage = rule => ({ id: rule.id, run: ctx => (ctx.page.containers ? rule.run(ctx) : []) });
 
 export default [
   noPage,
   ...[containerCount, containerBounds, imageSize, containerName, eventCapture, tapForm, listLength, textLength, manyChoices].map(needsPage),
+  menuLength,
+  menuItemId,
+  textBrightness,
+  sdkRefused,
 ];

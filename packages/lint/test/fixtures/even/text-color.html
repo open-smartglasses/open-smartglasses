@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>text-color</title>
+<script>
+  // Sends what the Even Hub SDK sends to its host.
+  const send = (method, data) =>
+    window.flutter_inappwebview.callHandler('evenAppMessage', JSON.stringify({ type: 'call_even_app_method', method, data }));
+  // textColor 5 and "2" on new containers, -1 and null on updates. 0 and 4 are in range,
+  // and an update that leaves textColor out keeps the current level.
+  send('createStartUpPageContainer', {"containerTotalNum":4,"textObject":[{"xPosition":0,"yPosition":0,"width":576,"height":160,"containerID":1,"containerName":"t1","content":"Timer running","isEventCapture":1,"textColor":5},{"xPosition":0,"yPosition":160,"width":576,"height":40,"containerID":2,"containerName":"t2","content":"Timer running","isEventCapture":0,"textColor":0},{"xPosition":0,"yPosition":200,"width":576,"height":40,"containerID":3,"containerName":"t3","content":"Timer running","isEventCapture":0,"textColor":4},{"xPosition":0,"yPosition":240,"width":576,"height":40,"containerID":4,"containerName":"t4","content":"Timer running","isEventCapture":0,"textColor":"2"}]});
+  send('textContainerUpgrade', {"containerID":2,"containerName":"t2","content":"Updated","textColor":-1});
+  send('textContainerUpgrade', {"containerID":3,"containerName":"t3","content":"Updated","textColor":null});
+  send('textContainerUpgrade', {"containerID":3,"containerName":"t3","content":"Again"});
+</script>

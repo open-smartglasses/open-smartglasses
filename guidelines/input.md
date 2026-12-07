@@ -27,4 +27,12 @@ Gestures arrive as arrow keys and Enter. The WebView moves focus between element
 
 ## Even G2
 
-Gestures are press, double press, swipe up, swipe down and long press. There is no camera and no speaker, and an app runs only while it is in the foreground. Source: [Even Hub documentation](https://hub.evenrealities.com/docs/build/display).
+An Even Hub app has a Plugin experience: a web page in the Even app that sends the glasses pages of containers and receives gestures. It may also have a Widget, a Dashboard view that the Even app fills from the app's backend and that takes no input of its own ([Widgets](https://hub.evenrealities.com/docs/build/widgets)). The rules below are for the Plugin experience.
+
+Gestures are press, double press, swipe up, swipe down and long press. There is no camera and no speaker. Do not count on the Plugin experience running in the background: what the phone does to it there depends on the OS, the Even app version and how it was loaded. Sources: [Even Hub documentation](https://hub.evenrealities.com/docs/build/display), [Background & Lifecycle](https://hub.evenrealities.com/docs/build/background-lifecycle).
+
+| Rule | Number | Basis | Lint |
+|---|---|---|---|
+| Set `isEventCapture: 1` on exactly one text or list container per page. With none, list and text input have no target; contextual menu selections still arrive. The flag on an image container does not count. | 1 | vendor: [Even](https://hub.evenrealities.com/docs/build/device-apis) | `input/event-capture` |
+| Tap then long press opens the system menu. An app can add items to it; keep every action reachable by tap as well. | 10 items at most, names of 32 UTF-8 bytes, each `itemID` a unique non-zero 32-bit integer | vendor: [Even](https://hub.evenrealities.com/docs/build/contextual-menu) | `menu/length`, `menu/item-id` |
+| Read a long press and its release from `sysEvent`, `textEvent` and `listEvent`, counting each press once. End an open press when you rebuild the page and on foreground exit, not only on release. Official sources disagree on where the pair arrives and whether a rebuild loses the release. | | record: [`long-press-routing-disagrees`](../data/records/even-g2/long-press-routing-disagrees.json) | |
